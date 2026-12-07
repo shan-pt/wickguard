@@ -1,0 +1,1444 @@
+{
+  "address": "FVkFqapnwVMSJaj8Jq3Xs5VsPcHbPoWtb9uVD4ecGXVP",
+  "metadata": {
+    "name": "wickguard",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Liquidation cover for perp traders, settled by Pyth prices on Solana"
+  },
+  "instructions": [
+    {
+      "name": "buy_cover",
+      "docs": [
+        "Traders: buy cover against the price touching `line_price` within `duration_secs`."
+      ],
+      "discriminator": [
+        43,
+        59,
+        234,
+        123,
+        199,
+        21,
+        0,
+        167
+      ],
+      "accounts": [
+        {
+          "name": "buyer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_update",
+          "docs": [
+            "verified price); `pyth::read_price` also checks its owner, discriminator, full verification",
+            "and feed id, and the price is checked for freshness and precision below."
+          ],
+          "address": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE"
+        },
+        {
+          "name": "cover",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  118,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "buyer"
+              },
+              {
+                "kind": "arg",
+                "path": "nonce"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "buyer_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "nonce",
+          "type": "u64"
+        },
+        {
+          "name": "line_price",
+          "type": "i64"
+        },
+        {
+          "name": "payout",
+          "type": "u64"
+        },
+        {
+          "name": "duration_secs",
+          "type": "u32"
+        },
+        {
+          "name": "max_premium",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "deposit",
+      "docs": [
+        "Underwriters: deposit test USDC, receive vault shares."
+      ],
+      "discriminator": [
+        242,
+        35,
+        198,
+        137,
+        82,
+        225,
+        242,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "share_mint",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "user_usdc",
+          "writable": true
+        },
+        {
+          "name": "user_shares",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "expire",
+      "docs": [
+        "Anyone: close a cover that ended without a touch and release its locked payout."
+      ],
+      "discriminator": [
+        243,
+        83,
+        205,
+        58,
+        57,
+        201,
+        247,
+        146
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "cover",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  118,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cover.owner",
+                "account": "Cover"
+              },
+              {
+                "kind": "account",
+                "path": "cover.nonce",
+                "account": "Cover"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "faucet",
+      "docs": [
+        "Devnet only: get free test USDC."
+      ],
+      "discriminator": [
+        0,
+        98,
+        59,
+        30,
+        144,
+        142,
+        113,
+        12
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint",
+          "writable": true
+        },
+        {
+          "name": "user_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "init_config",
+      "docs": [
+        "Create the vault (config, test-USDC mint, share mint, vault account)."
+      ],
+      "discriminator": [
+        23,
+        235,
+        115,
+        232,
+        168,
+        96,
+        1,
+        231
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  101,
+                  115,
+                  116,
+                  95,
+                  117,
+                  115,
+                  100,
+                  99
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "share_mint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  104,
+                  97,
+                  114,
+                  101,
+                  115
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "RiskParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "trigger",
+      "docs": [
+        "Anyone: pay out a cover with a Pyth price from its window at or below the line."
+      ],
+      "discriminator": [
+        215,
+        172,
+        161,
+        36,
+        115,
+        157,
+        116,
+        147
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "cover",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  118,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cover.owner",
+                "account": "Cover"
+              },
+              {
+                "kind": "account",
+                "path": "cover.nonce",
+                "account": "Cover"
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_update",
+          "docs": [
+            "verification, feed id); its publish time must fall inside the cover window."
+          ]
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "update_config",
+      "docs": [
+        "Admin only: change the risk settings."
+      ],
+      "discriminator": [
+        29,
+        158,
+        252,
+        191,
+        10,
+        83,
+        219,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "RiskParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "withdraw",
+      "docs": [
+        "Underwriters: burn shares, take back unlocked test USDC."
+      ],
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "share_mint",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "user_usdc",
+          "writable": true
+        },
+        {
+          "name": "user_shares",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "shares",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Cover",
+      "discriminator": [
+        104,
+        157,
+        160,
+        193,
+        104,
+        133,
+        228,
+        74
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "CoverBought",
+      "discriminator": [
+        128,
+        196,
+        83,
+        24,
+        47,
+        194,
+        179,
+        102
+      ]
+    },
+    {
+      "name": "CoverExpired",
+      "discriminator": [
+        101,
+        92,
+        167,
+        38,
+        207,
+        146,
+        213,
+        145
+      ]
+    },
+    {
+      "name": "CoverTriggered",
+      "discriminator": [
+        27,
+        40,
+        164,
+        172,
+        92,
+        169,
+        3,
+        13
+      ]
+    },
+    {
+      "name": "Deposited",
+      "discriminator": [
+        111,
+        141,
+        26,
+        45,
+        161,
+        35,
+        100,
+        57
+      ]
+    },
+    {
+      "name": "ParamsUpdated",
+      "discriminator": [
+        2,
+        163,
+        138,
+        99,
+        135,
+        11,
+        136,
+        169
+      ]
+    },
+    {
+      "name": "VaultInitialized",
+      "discriminator": [
+        180,
+        43,
+        207,
+        2,
+        18,
+        71,
+        3,
+        75
+      ]
+    },
+    {
+      "name": "Withdrawn",
+      "discriminator": [
+        20,
+        89,
+        223,
+        198,
+        194,
+        124,
+        219,
+        13
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Only the admin can do this"
+    },
+    {
+      "code": 6001,
+      "name": "Paused",
+      "msg": "New covers are paused"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidParams",
+      "msg": "Risk parameters are out of range"
+    },
+    {
+      "code": 6003,
+      "name": "ZeroAmount",
+      "msg": "Amount must be above zero"
+    },
+    {
+      "code": 6004,
+      "name": "AmountTooSmall",
+      "msg": "Amount is too small"
+    },
+    {
+      "code": 6005,
+      "name": "FaucetLimit",
+      "msg": "The faucet gives at most 1,000 test USDC per call"
+    },
+    {
+      "code": 6006,
+      "name": "InvalidOracleAccount",
+      "msg": "Not a valid Pyth price update account"
+    },
+    {
+      "code": 6007,
+      "name": "OracleNotFullyVerified",
+      "msg": "The Pyth price update is not fully verified"
+    },
+    {
+      "code": 6008,
+      "name": "WrongPriceFeed",
+      "msg": "The price update is for a different price feed"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidOraclePrice",
+      "msg": "The oracle price is invalid"
+    },
+    {
+      "code": 6010,
+      "name": "StalePrice",
+      "msg": "The oracle price is too old"
+    },
+    {
+      "code": 6011,
+      "name": "PriceTooUncertain",
+      "msg": "The oracle price is too uncertain right now"
+    },
+    {
+      "code": 6012,
+      "name": "LineTooClose",
+      "msg": "The line must be below the price by at least the minimum distance"
+    },
+    {
+      "code": 6013,
+      "name": "InvalidDuration",
+      "msg": "Cover length is out of range"
+    },
+    {
+      "code": 6014,
+      "name": "PayoutTooLarge",
+      "msg": "Payout is above the per-cover limit"
+    },
+    {
+      "code": 6015,
+      "name": "CoverTooLikely",
+      "msg": "This cover is too likely to pay out to be sold"
+    },
+    {
+      "code": 6016,
+      "name": "PremiumAboveMax",
+      "msg": "Premium is above your maximum"
+    },
+    {
+      "code": 6017,
+      "name": "NotEnoughLiquidity",
+      "msg": "Not enough free money in the vault for this cover"
+    },
+    {
+      "code": 6018,
+      "name": "CoverNotActive",
+      "msg": "This cover is not active"
+    },
+    {
+      "code": 6019,
+      "name": "PriceOutsideWindow",
+      "msg": "The price is not from inside the cover window"
+    },
+    {
+      "code": 6020,
+      "name": "PriceAboveLine",
+      "msg": "The price did not touch the line"
+    },
+    {
+      "code": 6021,
+      "name": "ExponentMismatch",
+      "msg": "The price exponent changed"
+    },
+    {
+      "code": 6022,
+      "name": "TooEarlyToExpire",
+      "msg": "Too early: the cover and its grace period have not ended"
+    },
+    {
+      "code": 6023,
+      "name": "WithdrawTooLarge",
+      "msg": "Not enough unlocked money in the vault"
+    },
+    {
+      "code": 6024,
+      "name": "MathOverflow",
+      "msg": "Math overflow"
+    },
+    {
+      "code": 6025,
+      "name": "WrongPriceAccount",
+      "msg": "Covers are sold only at the live Pyth SOL/USD price account"
+    }
+  ],
+  "types": [
+    {
+      "name": "Config",
+      "docs": [
+        "The single vault. PDA `[\"config\"]`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "docs": [
+              "Test USDC mint (PDA `[\"test_usdc\"]`, minted only by the faucet)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "share_mint",
+            "docs": [
+              "Underwriter share mint (PDA `[\"shares\"]`)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "docs": [
+              "Token account holding the vault's test USDC (PDA `[\"vault\"]`)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "feed_id",
+            "docs": [
+              "Pyth price feed this vault settles on (SOL/USD)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "params",
+            "type": {
+              "defined": {
+                "name": "RiskParams"
+              }
+            }
+          },
+          {
+            "name": "total_locked",
+            "docs": [
+              "Sum of payouts reserved for active covers."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "total_premiums",
+            "type": "u64"
+          },
+          {
+            "name": "total_paid",
+            "type": "u64"
+          },
+          {
+            "name": "covers_sold",
+            "type": "u64"
+          },
+          {
+            "name": "covers_triggered",
+            "type": "u64"
+          },
+          {
+            "name": "covers_expired",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Cover",
+      "docs": [
+        "One cover bought by a trader. PDA `[\"cover\", owner, nonce]`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "id",
+            "docs": [
+              "Sequence number in the vault (for display)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "line_price",
+            "docs": [
+              "The line: pays out if the oracle price is at or below it. Same units as the oracle price."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "spot_price",
+            "docs": [
+              "Oracle price when the cover was bought."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "exponent",
+            "docs": [
+              "Oracle price exponent: real price = price × 10^exponent."
+            ],
+            "type": "i32"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          },
+          {
+            "name": "premium",
+            "type": "u64"
+          },
+          {
+            "name": "probability_bps",
+            "docs": [
+              "Modelled chance of a payout at purchase, in bps."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "start_ts",
+            "type": "i64"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "CoverStatus"
+              }
+            }
+          },
+          {
+            "name": "settled_price",
+            "type": "i64"
+          },
+          {
+            "name": "settled_publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "settled_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CoverBought",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cover",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "line_price",
+            "type": "i64"
+          },
+          {
+            "name": "spot_price",
+            "type": "i64"
+          },
+          {
+            "name": "exponent",
+            "type": "i32"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          },
+          {
+            "name": "premium",
+            "type": "u64"
+          },
+          {
+            "name": "probability_bps",
+            "type": "u32"
+          },
+          {
+            "name": "start_ts",
+            "type": "i64"
+          },
+          {
+            "name": "end_ts",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CoverExpired",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cover",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CoverStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Active"
+          },
+          {
+            "name": "Triggered"
+          },
+          {
+            "name": "Expired"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CoverTriggered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cover",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "price",
+            "type": "i64"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Deposited",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ParamsUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "params",
+            "type": {
+              "defined": {
+                "name": "RiskParams"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "RiskParams",
+      "docs": [
+        "Risk settings, chosen by the admin."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "sigma_bps",
+            "docs": [
+              "Yearly volatility used for pricing, in bps (8_000 = 80%)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "margin_bps",
+            "docs": [
+              "Added on top of the modelled fair price, in bps (2_000 = +20%)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "fee_bps",
+            "docs": [
+              "Flat fee as a share of the payout, in bps."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "min_premium_bps",
+            "docs": [
+              "Minimum premium as a share of the payout, in bps."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "max_probability_bps",
+            "docs": [
+              "Covers likelier than this are not sold, in bps."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "min_distance_bps",
+            "docs": [
+              "The line must be at least this far below the price, in bps."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "lag_buffer_bps",
+            "docs": [
+              "The oracle only updates after a large enough move or a heartbeat, so the market may already",
+              "be this far below the oracle price. Covers are priced as if it is, in bps."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "max_price_age_secs",
+            "docs": [
+              "Maximum age of the oracle price when buying, in seconds."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "max_conf_bps",
+            "docs": [
+              "Maximum oracle confidence interval as a share of the price, in bps."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "min_duration_secs",
+            "type": "u32"
+          },
+          {
+            "name": "max_duration_secs",
+            "type": "u32"
+          },
+          {
+            "name": "max_payout",
+            "docs": [
+              "Maximum payout of one cover, in token base units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "max_utilization_bps",
+            "docs": [
+              "Locked payouts may use at most this share of the vault, in bps."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "paused",
+            "docs": [
+              "When true, no new covers can be bought (everything else keeps working)."
+            ],
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "config",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "share_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Withdrawn",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "CONFIG_SEED",
+      "type": "bytes",
+      "value": "[99, 111, 110, 102, 105, 103]"
+    },
+    {
+      "name": "COVER_SEED",
+      "type": "bytes",
+      "value": "[99, 111, 118, 101, 114]"
+    },
+    {
+      "name": "FAUCET_MAX_PER_CALL",
+      "docs": [
+        "The faucet gives at most 1,000 test USDC per call. Test money only: it has no value."
+      ],
+      "type": "u64",
+      "value": "1000000000"
+    },
+    {
+      "name": "SETTLEMENT_GRACE_SECS",
+      "docs": [
+        "After a cover ends, a price proof from inside its window can still trigger it during this time."
+      ],
+      "type": "i64",
+      "value": "300"
+    },
+    {
+      "name": "SHARE_MINT_SEED",
+      "type": "bytes",
+      "value": "[115, 104, 97, 114, 101, 115]"
+    },
+    {
+      "name": "TEST_USDC_SEED",
+      "type": "bytes",
+      "value": "[116, 101, 115, 116, 95, 117, 115, 100, 99]"
+    },
+    {
+      "name": "TOKEN_DECIMALS",
+      "docs": [
+        "Test USDC and vault shares both use 6 decimals, like USDC."
+      ],
+      "type": "u8",
+      "value": "6"
+    },
+    {
+      "name": "TRIGGER_MAX_CONF_BPS",
+      "docs": [
+        "A price can trigger a cover only if its confidence band is at most 2% of the price, so a broken",
+        "price cannot cause a payout. Fixed in the program (not an admin setting), so the terms of a",
+        "cover cannot change after it is sold."
+      ],
+      "type": "u64",
+      "value": "200"
+    },
+    {
+      "name": "VAULT_SEED",
+      "type": "bytes",
+      "value": "[118, 97, 117, 108, 116]"
+    }
+  ]
+}
