@@ -3,7 +3,7 @@
 **Pick the SOL/USD price where your perp position would be liquidated. If a verified Pyth price touches it
 before your cover ends, you get paid automatically, from a fully collateralised on-chain vault.**
 
-- **Live demo (devnet):** https://shan-pt.github.io/wickguard/
+- **Live demo (devnet):** https://wickguard-app.vercel.app
 - **Video (2:39):** _coming soon_
 - **Program (devnet):** [`FVkFqapnwVMSJaj8Jq3Xs5VsPcHbPoWtb9uVD4ecGXVP`](https://explorer.solana.com/address/FVkFqapnwVMSJaj8Jq3Xs5VsPcHbPoWtb9uVD4ecGXVP?cluster=devnet)
 
