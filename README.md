@@ -4,7 +4,7 @@
 before your cover ends, you get paid automatically, from a fully collateralised on-chain vault.**
 
 - **Live demo (devnet):** https://wickguard-app.vercel.app
-- **Video (2:39):** _coming soon_
+- **Video (2:51):** https://youtu.be/oQCAexGs4kQ
 - **Program (devnet):** [`FVkFqapnwVMSJaj8Jq3Xs5VsPcHbPoWtb9uVD4ecGXVP`](https://explorer.solana.com/address/FVkFqapnwVMSJaj8Jq3Xs5VsPcHbPoWtb9uVD4ecGXVP?cluster=devnet)
 
 > Devnet demo with a free "test USDC" token. No real money is involved anywhere.
